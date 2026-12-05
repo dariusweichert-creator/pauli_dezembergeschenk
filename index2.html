@@ -1,0 +1,637 @@
+<html>
+    <head>
+        <title>Liebesbuch</title>
+
+        <style>
+            body {
+                background: linear-gradient(135deg, #c87987, #a94f65);
+                min-height: 100vh;
+                margin: 0;
+                overflow: hidden;
+            }
+
+            #buch {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 1150px;
+                height: 760px; 
+                margin: 80px auto;
+                position: relative;
+                perspective: 1500px;
+                z-index: 1;
+            }
+
+            #buch::after {
+                content: "";
+                position: absolute; 
+                left: 50%;
+                top: 0;
+                height: 585px; 
+                border-left: 2px solid black;
+            }
+
+            #deckblatt {
+                width: 50%;
+                height: 650px; 
+                border: 1px solid #8b2635; 
+                box-sizing: border-box;
+                position: absolute; 
+                top: 0;
+                left: 50%;
+                z-index: 5;
+                display: block;
+                background: linear-gradient(135deg, #e8b5bd, #c87987);
+                transform-origin: left;
+                transition: transform 1s ease;
+                backface-visibility: hidden;
+            }
+
+            #deckblatt.offen {
+                transform: rotateY(-180deg);
+            }
+
+            .herz {
+                color: #c00000;
+                font-size: 600px;
+                margin-top: -80px;
+            }
+
+            .pfeil {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 25px;
+                cursor: pointer;
+                background: none;
+                border: none;
+                z-index: 20;
+            }
+
+            .links {
+                left: -40px;
+            }
+
+            .rechts {
+                right: -40px;
+            }
+
+            .seite {
+                width: 50%;
+                height: 650px; 
+                border: 1px solid #8b2635; 
+                padding: 90px 40px 40px 40px;
+                box-sizing: border-box;
+                position: absolute; 
+                top: 0;
+                left: 50%;
+                display: none;
+                backface-visibility: hidden; 
+                transform-origin: left;
+                transition: transform 1s ease; 
+                background: linear-gradient(135deg, #e8b5bd, #c87987);
+                transform-style: preserve-3d;
+                box-shadow: inset 0 0 35px rgba(80, 20, 35, 0.35);
+                font-size: 17px;
+                line-height: 1.5;
+                background: linear-gradient(135deg, #e8b5bd, #c87987);
+            }
+
+            .seite.umgeblättert {
+                transform: rotateY(-180deg);
+            }
+
+            #seite1 {
+                left: 0;
+                padding-top: 55px;
+            }
+
+            #seite2 {
+                left: 50%;
+            }
+
+            #seite1 { z-index: 4; }
+            #seite2 { z-index: 3; }
+            #seite3 { z-index: 2; }
+            #seite4 { z-index: 1; }
+            #seite5 { z-index: 0;}
+            #seite6 { z-index: 1;}
+
+            #blatt {
+                width: 50%;
+                height: 650px;
+                position: absolute; 
+                top: 0;
+                left: 50%;
+                transform-origin: left;
+                transform-style: preserve-3d;
+                transition: transform 1s ease;
+                z-index: 6;
+                display: none;
+            }
+
+            .blattseite {
+                width: 100%;
+                height: 100%; 
+                position: absolute; 
+                top: 0;
+                left: 0;
+                box-sizing: border-box;
+                border: 1px solid #8b2635; 
+                padding: 35px 30px 25px;
+
+                background: #e8b5bd;
+                background-image: linear-gradient(135deg, #e8b5bd, #c87987);
+
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
+
+                box-shadow: inset 0 0 35px rgba(80, 20, 35, 0.35);
+                font-size: 17px;
+                line-height: 1.3;
+            } 
+
+            .blattseite:not(.rueckseite) {
+                transform: rotateY(0deg);
+                backface-visibility: hidden; 
+                -webkit-backface-visibility: hidden;
+            }
+
+            .blattseite.rueckseite {
+                transform: rotateY(180deg);
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
+            }
+
+            #blatt.umgeblättert .blattseite:first-child,
+            #blatt2.umgeblättert .blattseite:first-child {
+                visibility: hidden;
+                transition: visibility 0s linear 1s;
+            }
+
+            #blatt:not(.umgeblättert) .blattseite.rueckseite,
+            #blatt2:not(.umgeblättert) .blattseite.rueckseite {
+                visibility: hidden;
+                transition: visibility 0s linear 1s;
+            }
+
+            .blattseite p {
+                margin: 0 0 12px;
+            }
+
+            .rueckseite {
+                transform: rotateY(180deg);
+            }
+
+            #blatt.umgeblättert {
+                transform: rotateY(-180deg);
+            }
+
+            #blatt2 {
+                width: 50%;
+                height: 650px;
+                position: absolute;
+                top: 0;
+                left: 50%;
+                transform-origin: left;
+                transform-style: preserve-3d;
+                transition: transform 1s ease;
+                z-index: 7;
+                display: none;
+            }
+
+            #blatt2 .blattseite:first-child {
+                font-size: 17px;
+            }
+
+            #blatt2.umgeblättert {
+                transform: rotateY(-180deg);
+            }
+
+            .seitenbild {
+                display: block;
+                max-width: 100%;
+                max-height: 500px;
+                margin: auto;
+                object-fit: containe; 
+                margin-top: -15px;
+            }
+
+            .bildtext {
+                font-family: "Segoe Script", cursive; 
+                font-size: 30px;
+                text-align: center;
+                margin-top: 10px; 
+                color: #8b2635;
+            }
+
+            .unterschrift {
+                font-family: 'Brush Script MT', 'Segoe Script', cursive;
+                font-size: 2.5rem;
+                color: #8b2635;
+                margin-top: 15px;
+            }
+
+            #deckblatt h1 {
+                font-size: 55px;
+            }
+
+            #deckblatt b {
+                font-size: 35px;
+                display: inline-block;
+                margin-bottom: -40px;
+            }
+
+            .ranke {
+                position: absolute; 
+                top: 5px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 100%;
+                height: 75px;
+                object-fit: contain;
+                pointer-events: none;
+            }
+
+            .ranke2 {
+                width: 200%;
+                height: 190px;
+                top: -10px;
+            }
+
+            .blattseite:first-child {
+                padding: 35px 30px 25px; 
+                font-size: 15px;
+                line-height: 1.3;
+            }
+
+            .blumen {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                pointer-events: none;
+                z-index: 10;
+            }
+
+            .blume {
+                position: absolute;
+                top: -10px; 
+                width: 300px;
+                height: auto;
+                opacity: 0.88;
+                filter: drop-shadow(0 5px 12px rgba(100, 25, 45, 0.18));
+            }
+
+            .blume.links {
+                left: 0;
+            }
+
+            .blume.rechts {
+                right: 0;
+                transform: scaleX(-1);
+            }
+
+            .begruessung {
+                font-size: 22px;
+                font-weight: bold;
+                margin-top: -28px;
+                margin-bottom: 16px;
+                position: relative;
+                z-index: 1;
+                text-align: center;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="blumen">
+            <img src="rose.png" class="blume links" alt="">
+            <img src="rose.png" class="blume rechts" alt="">
+        </div>
+
+        <div id="buch">
+            <div id="deckblatt">
+                <center>
+                    <h1>Unser kleines Buch</h1>
+                    <b>Für Pauline</b>
+                    <div class="herz">♥</div>
+                </center>
+            </div>
+
+            <div class="seite" id="seite1">
+                <img src="wir_beide.jpg" class="seitenbild" alt="Paar als Platzhalter">
+                <p class="bildtext">Kann das unsere Zukunft werden?</p>
+            </div>
+
+            <div class="seite" id="seite2">
+                Seite 2
+            </div>
+
+            <div class="seite" id="seite3">
+                <img src="ranke_rahmen.png" class="ranke ranke2" alt="">
+                Seite 3
+            </div>
+
+            <div class="seite" id="seite4">
+                <img src="ranke_rahmen.png" class="ranke ranke2" alt="">
+                Seite 4
+            </div>
+
+            <div class="seite" id="seite5">
+                <img src="ranke_rahmen.png" class="ranke ranke2" alt="">
+                Seite 5
+            </div>
+
+            <div class="seite" id="seite6">
+                <img src="ranke_rahmen.png" class="ranke ranke2" alt="">
+                
+                <div style="margin-top: 30px;">
+                    <center>
+                        <b>
+                            <u>
+                                Unsere Zukunft ... 💞
+                            </u>
+                        </b>
+                        <br>
+                        Ich weiß natürlich nicht, was die Zukunft alles für uns bereithält. 
+                        Aber ich weiß, dass ich mir wünsche, dass wir noch viele schöne Erinnerungen miteinander sammeln.
+                        <br>
+                        Ich möchte mit dir lachen, schöne Tage verbringen, neue Dinge erleben und irgendwann auf diese ersten Wochen zurückblicken können.
+                        <br>
+                        Ich möchte nicht, dass wir nur schöne Nachrichten miteinander austauschen. 
+                        Ich möchte auch möglichst viel Zeit mit dir verbringen und viele gemeinsame Momente erleben.
+                        <br>
+                        Danke, dass du in mein Leben gekommen bist. 
+                        Danke für deine lieben Nachrichten, deine Aufmerksamkeit und dafür, dass du mir so oft ein Lächeln ins Gesicht zauberst.
+                        <br>
+                        Vergiss bitte niemals, wie wundervoll du bist und wie viel du mir bedeutest.
+                        <br>
+                        <b>Du bist etwas ganz Besonderes für mich und ich liebe dich. ❤️</b>
+                        <br>
+                        <br>
+                        <span class="unterschrift">dein Darius</span>
+                        <br>
+                        ❤️
+                    </center>
+                    </center>
+                </div>
+            </div>
+
+            <div id="blatt">
+                <div class="blattseite">
+                    <img src="ranke_rahmen.png" class="ranke" alt="">
+                    
+                    <div style="margin: 50px;">
+                    <center>
+                        <div class="begruessung">
+                            Hallo Pauline,
+                        </div>
+                        <br>
+                        <b>Einen wunderschönen Nikolaustag! 🎅🏻❤️</b>
+                        <br>
+                        Ich hoffe, dir gefällt mein kleines Geschenk.
+                        <br>
+                        Es ist dein Nikolausgeschenk und gleichzeitig ein vorzeitiges Weihnachtsgeschenk. 
+                        Du konntest nicht mehr so lange warten und ich wollte dich auch nicht länger warten lassen. 
+                        Deshalb bekommst du es schon jetzt. ☺️
+                        <br>
+                        <b>
+                            <u>
+                                Wie alles begann ... ❤️
+                            </u>
+                        </b>
+                        <br>
+                    </center>
+
+                    Ich war damals schon einmal in dich verknallt, wusste aber eigentlich noch gar nicht, wer du wirklich bist.
+                    <br>
+                    Am 14. November hast du einen Snap von dir geschickt. 
+                    Ich habe mich sofort in dein Aussehen verliebt. 
+                    Doch je mehr wir miteinander geschrieben haben, desto mehr habe ich gemerkt, dass es nicht nur dein Aussehen ist, das mich begeistert.
+                    <br>
+                    Nach nicht einmal einer Woche haben wir angefangen, regelmäßig miteinander zu schreiben. 
+                    Ich habe schnell gemerkt, wie gerne ich mit dir schreibe und wie sehr ich mich jedes Mal über eine Nachricht von dir freue.
+                    <br>
+                    Du hast eine ganz besondere Art an dir. 
+                    Es macht mich glücklich, mit dir zu schreiben, und manchmal reicht schon eine kleine Nachricht von dir, um meinen Tag besser zu machen.
+                    <br>
+                    Mir wurde immer deutlicher, dass du für mich nicht einfach irgendein Mädchen bist. 
+                    Du bist jemand, den ich wirklich kennenlernen möchte. ❤️
+                    </div>
+                </div>
+
+                <div class="blattseite rueckseite">
+                    <img src="ranke_rahmen.png" class="ranke ranke2" alt="">
+                    
+                    <div style="margin-top: 30px;">
+                        <center>
+                            <center>
+                                <b>
+                                    <u>
+                                        Der Moment, in dem alles begann ... 💌
+                                    </u>
+                                </b>
+                                <br>
+                            </center>
+
+                            Am Mittwoch, dem 25. November, habe ich dir schließlich diese Emojis geschickt: „🙋🏼‍♂️❤️🫵🏻“.
+                            <br>
+                            Warum genau diese? Ich wollte es kurz und knapp halten und ein bisschen Humor hineinbringen. 😅
+                            <br>
+                            Nach wenigen Stunden hast du mir geantwortet. 
+                            Deine Nachricht hat mich völlig überrascht!
+                            <br>
+                            Du meintest, dass du „Nachdenken“ musstest. 
+                            Ehrlich gesagt hat mich das zunächst ziemlich runtergezogen. 
+                            Ich wusste nicht genau, was daraus werden würde, und hatte Angst, dass meine Gefühle vielleicht nicht erwidert werden.
+                            <br>
+                            Gleichzeitig hast du aber am Ende erwähnt, dass das Schreiben abends mit mir entspannend ist. 
+                            Dieser kleine Satz hat mich unglaublich glücklich gemacht. 🥹
+                            <br>
+                            Und dann kam Freitag, der 27. November.
+                            <br>
+                            An diesem Abend hast du mir geschrieben, dass du ebenfalls etwas für mich empfindest, das über Freundschaft hinausgeht.
+                            <br>
+                            Ich kann dir gar nicht richtig beschreiben, wie glücklich mich diese Nachricht gemacht hat. 
+                            Ich hatte noch nie so starke Gefühle für jemanden und plötzlich wusste ich, dass ich dir nicht egal bin.
+                            <br>
+
+                            <center>
+                                <b>Seit diesem Abend bist du für mich etwas ganz Besonderes. ❤️</b>
+                            </center>
+                        </center>
+                    </div>
+                </div>
+            </div>
+
+            <div id="blatt2">
+                <div class="blattseite">
+                    <img src="ranke_rahmen.png" class="ranke ranke2" alt="">
+
+                    <div style="margin-top: 30px;">
+                        <center>
+                            <center>
+                                <b>
+                                    <u>
+                                        Unsere kleinen besonderen Momente 🌙
+                                    </u>
+                                </b>
+                                <br>
+                            </center>
+
+                            Schon zwei Tage vor meinem Liebesgeständnis hatten wir angefangen, bis spät in die Nacht miteinander zu schreiben.
+                            <br>
+                            Im Durchschnitt sind wir gegen 22:30 Uhr gemeinsam schlafen gegangen. 
+                            Ich habe diese Abende wirklich genossen, weil ich mich immer darauf gefreut habe, wieder mit dir schreiben zu können.
+                            <br>
+                            Deine Nachricht am 30. November hat mir gezeigt, dass du etwas Ernstes möchtest. 
+                            Für mich war das ein Zeichen, dass wir eine gemeinsame Zukunft haben könnten. ❤️
+                            <br>
+                            Besonders in Erinnerung geblieben ist mir aber der 1. Dezember.
+                            <br>
+                            Du meintest, dass du um 22 Uhr wirklich im Bett liegen und schlafen musst. 
+                            Wir hatten an diesem Abend über meine schwierige Zeit gesprochen.
+                            <br>
+                            Als ich dich um 22:08 Uhr daran erinnert habe, dass du schlafen gehen wolltest, kam von dir:
+                            <br>
+
+                            <center>
+                                <b>
+                                    „bist wichtiger“ 🥹❤️
+                                </b>
+                            </center>
+
+                            <br>
+                            Dieser kleine Satz hat mich unglaublich berührt. 
+                            Es ist schwer zu erklären, wie viel mir diese Worte bedeutet haben.
+                            <br>
+                            Du hast mir damit gezeigt, dass ich dir wichtig bin. 
+                            Und genau solche Kleinigkeiten machen dich für mich so besonders.
+                        </center>
+                    </div>
+                </div>
+
+                <div class="blattseite rueckseite">
+                    <img src="ranke_rahmen.png" class="ranke ranke2" alt="">
+                    
+                    <div style="margin-top: 30px;">
+                        <center>
+                            <center>
+                                <b>
+                                    <u>
+                                        Was du mir bedeutest ... ❤️
+                                    </u>
+                                </b>
+                                <br>
+                            </center>
+
+                            Am 4. Dezember hast du mir geschrieben, dass du gerne in meinen Armen liegen würdest.
+                            <br>
+                            Ich kann dir gar nicht sagen, wie sehr mich das berührt hat. 
+                            Ich wünsche mir selbst, dich irgendwann in den Arm nehmen zu können und einfach Zeit mit dir zu verbringen. 🥹
+                            <br>
+                            Und dann kam der 5. Dezember.
+                            <br>
+                            Du hast geschrieben, dass du möchtest, dass ich bei dir bin. 
+                            Diese Nachricht hat mich unglaublich glücklich gemacht, weil ich ebenfalls am liebsten bei dir gewesen wäre.
+                            <br>
+                            Ich finde es wunderschön, dass wir uns solche Dinge gegenseitig sagen können. 
+                            Es gibt mir das Gefühl, dass wir beide etwas Besonderes miteinander haben.
+                            <br>
+                            Ich liebe dein Lächeln, dein Aussehen und vor allem die Art, wie du mich glücklich machst. 
+                            Du bist wundervoll, und ich hoffe, dass du selbst weißt, wie besonders du bist.
+                            <br>
+                            Du bist mir mittlerweile überall im Kopf: 
+                            in der Schule, beim Judo und sogar im Schlaf. 🥰
+                            <br>
+                            Manchmal erwische ich mich dabei, wie ich einfach an dich denken muss und mich schon auf die nächste Nachricht von dir freue.
+                        </center>
+                    </div>
+                </div>
+            </div>
+
+            <button class="pfeil links" onclick="zurueck()">←</button>
+            <button class="pfeil rechts" onclick="weiter()">→</button>
+        </div>
+        <script>
+            let buchGeoeffnet = false;
+            let aktuelleSeite = 1;
+            let anzahlSeiten = 6;
+
+            function weiter() {
+                if (buchGeoeffnet == false) {
+                    buchGeoeffnet = true; 
+                    seitenAnzeigen(false);
+
+                    document.getElementById("blatt").style.display = "block";
+                    document.getElementById("deckblatt").classList.add("offen");
+
+                    return;
+                }
+
+                if (aktuelleSeite == 1) {
+                    document.getElementById("blatt").classList.add("umgeblättert");
+                    document.getElementById("blatt2").style.display = "block";
+
+                    aktuelleSeite = 3;
+                }
+
+                else if (aktuelleSeite == 3) {
+                    document.getElementById("blatt2").classList.add("umgeblättert");
+                    document.getElementById("seite6").style.display = "block";
+                    document.getElementById("seite6").style.left = "50%";
+
+                    aktuelleSeite = 5;
+                }
+            }
+
+            function zurueck() {
+                if (aktuelleSeite == 5) {
+                    document.getElementById("blatt2").classList.remove("umgeblättert");
+                    document.getElementById("seite6").style.display = "none";
+
+                    aktuelleSeite = 3;
+                }
+
+                else if (aktuelleSeite == 3) {
+                    document.getElementById("blatt").classList.remove("umgeblättert");
+                    document.getElementById("blatt2").style.display = "none";
+
+                    aktuelleSeite = 1;
+                }
+
+                else {
+                    buchGeoeffnet = false;
+
+                    document.getElementById("blatt").style.display = "none";
+                    document.getElementById("blatt2").style.display = "none";
+
+                    document.getElementById("blatt").classList.remove("umgeblättert");
+                    document.getElementById("blatt2").classList.remove("umgeblättert");
+
+                    document.getElementById("deckblatt").classList.remove("offen");
+
+                    for (let i = 1; i <= anzahlSeiten; i++) {
+                        document.getElementById("seite" + i).style.display = "none";
+                    }
+                }
+            }
+
+            function seitenAnzeigen(deckblattVerstecken = true) {
+                if (deckblattVerstecken) {
+                    document.getElementById("deckblatt").style.display = "none";
+                }
+
+                for (let i = 1; i <= anzahlSeiten; i++) {
+                    document.getElementById("seite" + i).style.display = "none";
+                }
+
+                let linkeSeite = document.getElementById("seite1");
+
+                linkeSeite.style.display = "block"; 
+                linkeSeite.style.left = "0"; 
+            }
+        </script>
+    </body>
+</html>
